@@ -63,7 +63,10 @@ def gather_clients(client: ClickUpClient, team_id: str) -> list[ClientRetainer]:
     durations_by_space: dict[str, list[int]] = {}
     space_id_cache: dict[str, str] = {}
     for entry in entries:
-        task_id = entry.get("task", {}).get("id")
+        task_field = entry.get("task")
+        # ClickUp returns the string "false" (not a dict, not absent) for
+        # entries with no associated task, instead of omitting the field.
+        task_id = task_field.get("id") if isinstance(task_field, dict) else None
         if not task_id:
             continue
         if task_id not in space_id_cache:

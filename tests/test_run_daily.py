@@ -70,6 +70,9 @@ class FakeClient:
         return [
             {"task": {"id": "task-1"}, "duration": "3600000"},
             {"task": {"id": "dead-task"}, "duration": "1800000"},
+            # ClickUp returns the string "false", not a dict or absent key,
+            # for entries with no associated task.
+            {"task": "false", "duration": "900000"},
         ]
 
     def get_task_space_id(self, task_id):
@@ -84,3 +87,10 @@ def test_gather_clients_skips_unreachable_task():
     clients = gather_clients(FakeClient(), "team-1")
     assert len(clients) == 1
     assert clients[0].time_entry_durations_ms == [3600000]
+
+
+def test_gather_clients_skips_entry_with_no_task():
+    # Regression: entry.get("task", {}).get("id") crashed with
+    # AttributeError when "task" was the string "false" instead of a dict.
+    clients = gather_clients(FakeClient(), "team-1")
+    assert 900000 not in clients[0].time_entry_durations_ms
