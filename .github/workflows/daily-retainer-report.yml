@@ -6,7 +6,7 @@ on:
       dry_run:
         description: "Print the report instead of sending it"
         type: boolean
-        default: true
+        default: false
   schedule:
     # 11:00 UTC, Mon-Fri = 5am Central (CST resumed Nov 1, UTC-6).
     # GitHub cron is fixed UTC and doesn't shift for DST, so this will
